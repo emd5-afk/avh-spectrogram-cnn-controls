@@ -11,3 +11,5 @@ data_sources:
     official_url: https://buckeyecorpus.osu.edu/
     hf_mirror: bhigy/buckeye_asr
     verify_license_before_use: true
+    username_env: BUCKEYE_USERNAME
+    password_env: BUCKEYE_PASSWORD

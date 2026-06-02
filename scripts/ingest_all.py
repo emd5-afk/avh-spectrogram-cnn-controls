@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
 from avh_spectro.db import init_db
+from avh_spectro.ingest.ingest_buckeye import download_buckeye_mirror
 from avh_spectro.paths import DB_PATH, PROJECT_ROOT
 
 
@@ -13,6 +17,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--avh-root", default="data/raw/avh")
     parser.add_argument("--casper-root", default="data/raw/casper")
     parser.add_argument("--buckeye-root", default="data/raw/buckeye")
+    parser.add_argument("--download-buckeye", action="store_true")
+    parser.add_argument("--buckeye-license-ok", action="store_true")
+    parser.add_argument("--buckeye-dry-run", action="store_true")
+    parser.add_argument("--skip-buckeye-credential-check", action="store_true")
+    parser.add_argument(
+        "--buckeye-allow-pattern",
+        action="append",
+        default=None,
+    )
     return parser.parse_args()
 
 
@@ -22,6 +35,15 @@ def main() -> None:
         schema_path = PROJECT_ROOT / "sql" / "001_create_tables.sql"
         init_db(Path(DB_PATH), schema_path)
         print(f"Initialized database: {DB_PATH}")
+
+    if args.download_buckeye:
+        download_buckeye_mirror(
+            root=args.buckeye_root,
+            allow_patterns=args.buckeye_allow_pattern,
+            acknowledge_license=args.buckeye_license_ok,
+            skip_credential_check=args.skip_buckeye_credential_check,
+            dry_run=args.buckeye_dry_run,
+        )
 
     print("Ingestion scaffold ready.")
     print(f"AVH root: {args.avh_root}")
