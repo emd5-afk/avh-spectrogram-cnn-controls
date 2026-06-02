@@ -1,0 +1,14 @@
+experiment_name: dataset_source_classifier_v1
+task: dataset_source
+labels:
+  avh: 0
+  casper: 1
+  buckeye: 2
+model:
+  name: small_mel_cnn
+  n_classes: 3
+training:
+  batch_size: 32
+  max_epochs: 50
+  learning_rate: 0.0003
+  early_stopping_patience: 8

@@ -1,0 +1,41 @@
+# core
+numpy
+pandas
+scipy
+scikit-learn
+pyyaml
+tqdm
+python-dotenv
+
+# audio
+soundfile
+librosa
+torchaudio
+webrtcvad
+pydub
+
+# deep learning
+torch
+torchvision
+torchmetrics
+lightning
+
+# datasets / downloading
+datasets
+huggingface_hub
+
+# SQL / tracking
+sqlalchemy
+duckdb
+
+# plots / notebooks
+matplotlib
+seaborn
+jupyter
+ipykernel
+
+# experiment tracking
+mlflow
+
+# optional interpretability
+grad-cam

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.ipynb_checkpoints/
+
+# Data and artifacts
+data/raw/avh/
+data/raw/casper/
+data/raw/buckeye/
+data/interim/segments/
+data/processed/
+outputs/
+
+# Local tooling
+.pytest_cache/
+.mypy_cache/

@@ -1,0 +1,23 @@
+experiment_name: avh_vs_casper_buckeye_logmel_cnn_v1
+
+data:
+  manifest_csv: data/interim/manifests/segments_manifest.csv
+  split_version: grouped_speaker_split_v1
+  group_col: speaker_id
+  label_col: label
+
+model:
+  name: small_mel_cnn
+  n_classes: 2
+  dropout: 0.3
+
+training:
+  batch_size: 32
+  max_epochs: 50
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  early_stopping_patience: 8
+
+
+evaluation:
+  metrics: [auroc, auprc, f1, balanced_accuracy, sensitivity, specificity]
