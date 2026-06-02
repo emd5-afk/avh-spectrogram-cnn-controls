@@ -2,7 +2,6 @@ from __future__ import annotations
 
 
 class AudioSegmentDataset:
-    EPSILON = 1e-6
     def __init__(self, manifest_csv: str, task: str = "avh_vs_control"):
         try:
             import pandas as pd
@@ -48,4 +47,5 @@ class AudioSegmentDataset:
     def _standardize(cls, x):
         mean = x.mean()
         std = x.std()
-        return (x - mean) / (std + cls.EPSILON)
+        epsilon = 1e-6
+        return (x - mean) / (std + epsilon)

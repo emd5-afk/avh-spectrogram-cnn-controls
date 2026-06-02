@@ -5,8 +5,6 @@ import wave
 from array import array
 from pathlib import Path
 
-TARGET_SR = 16_000
-
 
 def _downmix(samples: list[int], n_channels: int) -> list[float]:
     if n_channels == 1:
@@ -33,7 +31,7 @@ def _linear_resample(signal: list[float], orig_sr: int, target_sr: int) -> list[
     return out
 
 
-def load_mono_resampled(path: str, target_sr: int = TARGET_SR) -> tuple[list[float], int]:
+def load_mono_resampled(path: str, target_sr: int = 16_000) -> tuple[list[float], int]:
     """Load a WAV file, convert to mono, resample, and peak-normalize.
 
     Uses Python stdlib only so tests can run without external audio libraries.
