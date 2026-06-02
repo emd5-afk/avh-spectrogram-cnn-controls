@@ -4,7 +4,7 @@ from avh_spectro.preprocessing.spectrograms import LogMelSpec
 
 
 class TestSpectrograms(unittest.TestCase):
-    def test_logmel_requires_torchaudio_when_missing(self):
+    def test_logmel_output_shape(self):
         try:
             spec = LogMelSpec()
         except ImportError:

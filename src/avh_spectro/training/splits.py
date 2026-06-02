@@ -24,6 +24,8 @@ def grouped_train_val_test_split(
     groups = sorted({row.get(group_col) for row in records if row.get(group_col)})
     if not groups:
         raise ValueError(f"No non-empty groups found for column '{group_col}'")
+    if len(groups) < 3:
+        raise ValueError("At least 3 distinct groups are required for train/val/test split")
 
     rng = random.Random(random_state)
     rng.shuffle(groups)
