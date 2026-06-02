@@ -1,0 +1,24 @@
+import unittest
+
+from avh_spectro.preprocessing.spectrograms import LogMelSpec
+
+
+class TestSpectrograms(unittest.TestCase):
+    def test_logmel_output_shape(self):
+        try:
+            spec = LogMelSpec()
+        except ImportError:
+            self.skipTest("torchaudio unavailable")
+
+        try:
+            import torch
+        except Exception:
+            self.skipTest("torch unavailable")
+
+        x = torch.randn(1, 16000)
+        out = spec(x)
+        self.assertEqual(out.ndim, 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

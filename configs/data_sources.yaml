@@ -1,0 +1,13 @@
+data_sources:
+  avh:
+    root: data/raw/avh
+    private: true
+  casper:
+    root: data/raw/casper
+    hf_repo_id: CASPER-SSSD/CASPER
+    requires_access_request: true
+  buckeye:
+    root: data/raw/buckeye
+    official_url: https://buckeyecorpus.osu.edu/
+    hf_mirror: bhigy/buckeye_asr
+    verify_license_before_use: true

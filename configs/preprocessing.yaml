@@ -1,0 +1,9 @@
+sample_rate: 16000
+segment_seconds: 10
+segment_overlap_seconds: 0
+n_fft: 1024
+hop_length: 160
+n_mels: 128
+f_min: 50
+f_max: 8000
+normalize_per_segment: true

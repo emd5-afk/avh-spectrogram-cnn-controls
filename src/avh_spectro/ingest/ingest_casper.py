@@ -1,0 +1,1 @@
+"""CASPER metadata ingestion scaffold."""
