@@ -8,8 +8,7 @@ class TestSpectrograms(unittest.TestCase):
         try:
             spec = LogMelSpec()
         except ImportError:
-            self.assertTrue(True)
-            return
+            self.skipTest("torchaudio unavailable")
 
         try:
             import torch

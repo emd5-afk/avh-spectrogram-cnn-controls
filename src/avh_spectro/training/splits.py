@@ -48,5 +48,9 @@ def grouped_train_val_test_split(
             row["split"] = "train"
 
     if data_type == "dataframe":
-        return data.__class__(records)
+        try:
+            import pandas as pd
+            return pd.DataFrame(records)
+        except Exception:
+            return records
     return records

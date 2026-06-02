@@ -47,4 +47,4 @@ class AudioSegmentDataset:
     def _standardize(x):
         mean = x.mean()
         std = x.std()
-        return (x - mean) / (std + 1e-8)
+        return (x - mean) / (std + 1e-6)

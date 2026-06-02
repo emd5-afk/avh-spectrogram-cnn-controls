@@ -46,7 +46,7 @@ def load_mono_resampled(path: str, target_sr: int = TARGET_SR) -> tuple[list[flo
         frames = wav.readframes(wav.getnframes())
 
     if sampwidth != 2:
-        raise ValueError("Only 16-bit PCM WAV is currently supported")
+        raise ValueError(f"Only 16-bit PCM WAV is currently supported, got {sampwidth * 8}-bit")
 
     samples = array("h")
     samples.frombytes(frames)
