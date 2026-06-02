@@ -37,7 +37,8 @@ def grouped_train_val_test_split(
     train_val_groups = [g for g in groups if g not in test_groups]
 
     n_val = max(1, int(round(len(train_val_groups) * val_size)))
-    n_val = min(n_val, max(0, len(train_val_groups) - 1))
+    max_val_groups = max(0, len(train_val_groups) - 1)  # keep at least one train group
+    n_val = min(n_val, max_val_groups)
     val_groups = set(train_val_groups[:n_val])
 
     for row in records:

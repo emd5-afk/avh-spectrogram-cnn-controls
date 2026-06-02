@@ -44,8 +44,8 @@ class AudioSegmentDataset:
 
         return x.float(), torch.tensor(y).long()
 
-    @staticmethod
-    def _standardize(x):
+    @classmethod
+    def _standardize(cls, x):
         mean = x.mean()
         std = x.std()
-        return (x - mean) / (std + AudioSegmentDataset.EPSILON)
+        return (x - mean) / (std + cls.EPSILON)
