@@ -5,6 +5,7 @@ __pycache__/
 .ipynb_checkpoints/
 
 # Data and artifacts
+data/db/
 data/raw/avh/
 data/raw/casper/
 data/raw/buckeye/

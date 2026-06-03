@@ -12,12 +12,26 @@ Exploratory repo for AVH audio diaries vs external spontaneous/conversational co
 6. Report audio-quality differences between datasets.
 7. Avoid diagnostic language unless externally validated on true controls.
 
+## Setup
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+cp .env.example .env
+```
+
+- Fill in `.env` before using Buckeye or private Hugging Face resources.
+- The tests expect the package on `PYTHONPATH`, so run them with `PYTHONPATH=src`.
+
 ## Quickstart
 
 ```bash
+source .venv/bin/activate
+PYTHONPATH=src python -m unittest discover -s tests -v
 python scripts/ingest_all.py --init-db
 python scripts/download_casper.py
-cp .env.example .env
 python scripts/download_buckeye.py --acknowledge-license
 python scripts/make_segments.py --segment-seconds 10 --sample-rate 16000
 python scripts/make_spectrograms.py --spec-type logmel --n-mels 128
@@ -31,7 +45,7 @@ python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 - `data/raw/avh` is private local data and must not be committed.
 - CASPER access requires Hugging Face approval.
 - Buckeye usage requires registration/license review.
-- Store Buckeye credentials in a local `.env` file using `BUCKEYE_USERNAME` and `BUCKEYE_PASSWORD`; do not commit secrets.
+- Store Buckeye credentials and optional `HF_TOKEN` in a local `.env` file; do not commit secrets.
 - `python scripts/download_buckeye.py --acknowledge-license --allow-pattern "**/*.wav"` downloads from the configured Hugging Face mirror into `data/raw/buckeye`.
 - `python scripts/download_buckeye.py --acknowledge-license --dry-run` prints the resolved Buckeye download plan without fetching files.
 - `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-dry-run` runs the same Buckeye setup path through the main ingestion entrypoint.
