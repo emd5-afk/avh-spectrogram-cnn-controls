@@ -23,6 +23,8 @@ def resolve_audio_download_selection(
 ) -> list[str] | None:
 	if max_audio_files is None:
 		return allow_patterns
+	if max_audio_files < 1:
+		raise RuntimeError("max_audio_files must be at least 1.")
 
 	from huggingface_hub import list_repo_files
 
