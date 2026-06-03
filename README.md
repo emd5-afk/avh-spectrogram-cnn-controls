@@ -48,6 +48,6 @@ python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 - Store Buckeye credentials and optional `HF_TOKEN` in a local `.env` file; do not commit secrets.
 - `python scripts/download_buckeye.py --acknowledge-license` downloads just 2 Buckeye audio files by default as a small smoke-test run.
 - `python scripts/download_buckeye.py --acknowledge-license --all-audio-files --allow-pattern "**/*.wav"` downloads the matching `.wav` files from the configured Hugging Face mirror into `data/raw/buckeye`.
-- `python scripts/download_buckeye.py --acknowledge-license --all-audio-files` downloads the full set of matching Buckeye audio files.
+- `python scripts/download_buckeye.py --acknowledge-license --all-audio-files` downloads all Buckeye audio files from the configured mirror.
 - `python scripts/download_buckeye.py --acknowledge-license --dry-run` prints the resolved Buckeye download plan without fetching files.
 - `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-max-audio-files 2 --buckeye-dry-run` runs the same limited Buckeye setup path through the main ingestion entrypoint by explicitly setting the 2-file limit there.

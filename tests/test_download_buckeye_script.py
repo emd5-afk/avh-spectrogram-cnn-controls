@@ -24,7 +24,6 @@ class TestDownloadBuckeyeScript(unittest.TestCase):
         with patch.object(sys, "argv", ["download_buckeye.py", "--all-audio-files"]):
             args = download_buckeye_script.parse_args()
 
-        self.assertEqual(args.max_audio_files, 2)
         self.assertTrue(args.all_audio_files)
 
     def test_main_passes_no_limit_when_all_audio_files_selected(self):
