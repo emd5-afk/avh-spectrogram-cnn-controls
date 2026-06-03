@@ -10,6 +10,7 @@ class TestEnvExample(unittest.TestCase):
         for line in env_path.read_text(encoding="utf-8").splitlines():
             if not line or line.startswith("#"):
                 continue
+            self.assertIn("=", line, f"Malformed assignment in {env_path.name}: {line!r}")
             key, value = line.split("=", 1)
             assignments[key] = value
 
