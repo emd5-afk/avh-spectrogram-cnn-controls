@@ -78,6 +78,7 @@ def download_buckeye_mirror(
 	)
 
 	if not skip_credential_check:
+		# Import lazily so CLI help and selection tests do not require dotenv unless credentials are checked.
 		from avh_spectro.auth import get_buckeye_credentials
 
 		credentials = get_buckeye_credentials(

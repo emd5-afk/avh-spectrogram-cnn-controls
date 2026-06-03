@@ -41,6 +41,20 @@ class TestIngestBuckeye(unittest.TestCase):
 
         self.assertEqual(selected, ["spk1/a.wav", "spk1/b.wav"])
 
+    def test_raises_when_no_audio_files_match(self):
+        with patch(
+            "huggingface_hub.list_repo_files",
+            return_value=["notes.txt", "spk1/readme.md"],
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "No Buckeye audio files matched the requested filters."
+            ):
+                resolve_audio_download_selection(
+                    repo_id="example/buckeye",
+                    allow_patterns=["spk1/*.wav"],
+                    max_audio_files=2,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
