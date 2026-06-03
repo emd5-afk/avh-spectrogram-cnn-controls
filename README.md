@@ -32,7 +32,7 @@ source .venv/bin/activate
 PYTHONPATH=src python -m unittest discover -s tests -v
 python scripts/ingest_all.py --init-db
 python scripts/download_casper.py
-python scripts/download_buckeye.py --acknowledge-license
+python scripts/download_buckeye.py --acknowledge-license --max-audio-files 2
 python scripts/make_segments.py --segment-seconds 10 --sample-rate 16000
 python scripts/make_spectrograms.py --spec-type logmel --n-mels 128
 python scripts/train_cnn.py --config configs/train_baseline_cnn.yaml --task avh_vs_control
@@ -46,6 +46,7 @@ python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 - CASPER access requires Hugging Face approval.
 - Buckeye usage requires registration/license review.
 - Store Buckeye credentials and optional `HF_TOKEN` in a local `.env` file; do not commit secrets.
+- `python scripts/download_buckeye.py --acknowledge-license --max-audio-files 2` is a small smoke-test download for an initial run.
 - `python scripts/download_buckeye.py --acknowledge-license --allow-pattern "**/*.wav"` downloads from the configured Hugging Face mirror into `data/raw/buckeye`.
 - `python scripts/download_buckeye.py --acknowledge-license --dry-run` prints the resolved Buckeye download plan without fetching files.
-- `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-dry-run` runs the same Buckeye setup path through the main ingestion entrypoint.
+- `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-max-audio-files 2 --buckeye-dry-run` runs the same limited Buckeye setup path through the main ingestion entrypoint.

@@ -38,6 +38,12 @@ def parse_args() -> argparse.Namespace:
         help="Optional glob pattern to limit downloaded files. Repeatable.",
     )
     parser.add_argument(
+        "--max-audio-files",
+        type=int,
+        default=None,
+        help="Optionally download only the first N Buckeye audio files after applying any allow-pattern filters.",
+    )
+    parser.add_argument(
         "--acknowledge-license",
         action="store_true",
         help="Confirm that you have reviewed Buckeye licensing and are allowed to use the mirror.",
@@ -64,6 +70,7 @@ def main() -> None:
             root=args.root,
             revision=args.revision,
             allow_patterns=args.allow_pattern,
+            max_audio_files=args.max_audio_files,
             acknowledge_license=args.acknowledge_license,
             skip_credential_check=args.skip_credential_check,
             dry_run=args.dry_run,
