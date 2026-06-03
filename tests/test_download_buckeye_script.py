@@ -26,6 +26,19 @@ class TestDownloadBuckeyeScript(unittest.TestCase):
 
         self.assertTrue(args.all_audio_files)
 
+    def test_main_passes_default_two_file_limit(self):
+        with patch.object(
+            download_buckeye_script, "download_buckeye_mirror"
+        ) as mock_download:
+            with patch.object(
+                sys,
+                "argv",
+                ["download_buckeye.py", "--acknowledge-license"],
+            ):
+                download_buckeye_script.main()
+
+        self.assertEqual(mock_download.call_args.kwargs["max_audio_files"], 2)
+
     def test_main_passes_no_limit_when_all_audio_files_selected(self):
         with patch.object(
             download_buckeye_script, "download_buckeye_mirror"
