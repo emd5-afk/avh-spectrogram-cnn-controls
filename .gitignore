@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 .env
+scripts/bragi/bragi.env
 .ipynb_checkpoints/
 
 # Data and artifacts

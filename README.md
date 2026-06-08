@@ -37,3 +37,55 @@ python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 - `python scripts/download_buckeye.py --acknowledge-license --dry-run` prints the resolved Buckeye download plan without fetching files.
 - `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-dry-run` runs the same Buckeye setup path through the main ingestion entrypoint.
 - If you need to continue GitHub Copilot work later, start a new agent session from this repository/branch and point it at the same issue or PR; prior interactive sessions are not reopened in place.
+
+## Run on BRAGI (SSH)
+
+### Prerequisites
+
+- You must be able to SSH into BRAGI.
+- Keep BRAGI credentials and tokens on the server side (for example in `.env` on BRAGI), not in Git.
+
+### Workspace layout (recommended)
+
+- Use a shared parent directory on BRAGI, not a shared repo folder:
+  - `/bragi/workspaces/emd5-afk/avh-spectrogram-cnn-controls`
+  - `/bragi/workspaces/emd5-afk/BIME_U01`
+- If both repos need shared assets, use a separate shared path such as `/bragi/shared/emd5-afk`.
+
+### First-time setup
+
+```bash
+cp scripts/bragi/bragi.env.example scripts/bragi/bragi.env
+# edit scripts/bragi/bragi.env with BRAGI SSH host/user/path values
+
+scripts/bragi/sync_to_bragi.sh
+scripts/bragi/setup_bragi_env.sh
+```
+
+### Sync/update workflow
+
+```bash
+scripts/bragi/sync_to_bragi.sh
+scripts/bragi/setup_bragi_env.sh
+```
+
+- `scripts/bragi/sync_to_bragi.sh` is non-destructive by default.
+- Set `BRAGI_RSYNC_DELETE=1` in `scripts/bragi/bragi.env` if you explicitly want rsync deletions on BRAGI.
+
+### Run commands on BRAGI
+
+- Run the default end-to-end pipeline:
+
+```bash
+scripts/bragi/run_on_bragi.sh
+```
+
+This executes `scripts/bragi/default_pipeline.sh` on BRAGI.
+
+- Or run a specific command remotely:
+
+```bash
+scripts/bragi/run_on_bragi.sh train
+```
+
+Supported modes: `default`, `ingest`, `train`, `source_classifier`, `evaluate`.
