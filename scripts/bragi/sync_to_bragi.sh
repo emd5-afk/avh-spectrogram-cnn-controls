@@ -28,6 +28,16 @@ require_safe_value() {
   fi
 }
 
+require_safe_path() {
+  local label="$1"
+  local value="$2"
+  require_safe_value "${label}" "${value}"
+  if [[ "${value}" == *".."* ]] || [[ "${value}" == *"//"* ]] || [[ "${value}" == -* ]]; then
+    echo "Invalid ${label}: ${value}"
+    exit 1
+  fi
+}
+
 BRAGI_SSH_PORT="${BRAGI_SSH_PORT:-22}"
 REMOTE_REPO_DIR="${BRAGI_WORKSPACE_ROOT%/}/${BRAGI_REPO_NAME}"
 REMOTE="${BRAGI_SSH_USER}@${BRAGI_SSH_HOST}"
@@ -35,10 +45,10 @@ BRAGI_RSYNC_DELETE="${BRAGI_RSYNC_DELETE:-0}"
 
 require_safe_value "BRAGI_SSH_USER" "${BRAGI_SSH_USER}"
 require_safe_value "BRAGI_SSH_HOST" "${BRAGI_SSH_HOST}"
-require_safe_value "BRAGI_WORKSPACE_ROOT" "${BRAGI_WORKSPACE_ROOT}"
 require_safe_value "BRAGI_REPO_NAME" "${BRAGI_REPO_NAME}"
 require_safe_value "BRAGI_SSH_PORT" "${BRAGI_SSH_PORT}"
-require_safe_value "REMOTE_REPO_DIR" "${REMOTE_REPO_DIR}"
+require_safe_path "BRAGI_WORKSPACE_ROOT" "${BRAGI_WORKSPACE_ROOT}"
+require_safe_path "REMOTE_REPO_DIR" "${REMOTE_REPO_DIR}"
 RSYNC_ARGS=(-az)
 if [[ "${BRAGI_RSYNC_DELETE}" == "1" ]]; then
   RSYNC_ARGS+=(--delete)
