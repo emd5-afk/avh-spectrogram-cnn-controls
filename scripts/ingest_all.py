@@ -26,6 +26,7 @@ def parse_args() -> argparse.Namespace:
         action="append",
         default=None,
     )
+    parser.add_argument("--buckeye-max-audio-files", type=int, default=None)
     return parser.parse_args()
 
 
@@ -40,6 +41,7 @@ def main() -> None:
         download_buckeye_mirror(
             root=args.buckeye_root,
             allow_patterns=args.buckeye_allow_pattern,
+            max_audio_files=args.buckeye_max_audio_files,
             acknowledge_license=args.buckeye_license_ok,
             skip_credential_check=args.skip_buckeye_credential_check,
             dry_run=args.buckeye_dry_run,

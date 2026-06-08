@@ -31,12 +31,12 @@ def main() -> None:
 
     try:
         import torch
-    except Exception as exc:
+    except ImportError as exc:
         raise SystemExit("torch is required to export spectrograms") from exc
 
     input_root = Path(args.input_root)
     if not input_root.exists():
-        raise SystemExit(f"Input root does not exist: {input_root}")
+        raise SystemExit(f"Input root does not exist: {input_root.resolve()}")
 
     wav_paths = sorted(input_root.glob(args.glob))
     if args.max_files is not None:
@@ -51,7 +51,7 @@ def main() -> None:
     transformer = LogMelSpec(sample_rate=args.sample_rate, n_mels=args.n_mels)
     exported = 0
     for wav_path in wav_paths:
-        samples, sr = load_mono_resampled(str(wav_path), target_sr=args.sample_rate)
+        samples, _ = load_mono_resampled(str(wav_path), target_sr=args.sample_rate)
         waveform = torch.tensor(samples, dtype=torch.float32).unsqueeze(0)
         spec_db = transformer(waveform).squeeze(0).detach().cpu().numpy()
 

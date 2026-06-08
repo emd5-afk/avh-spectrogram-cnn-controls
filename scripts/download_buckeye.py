@@ -8,6 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from avh_spectro.ingest.ingest_buckeye import download_buckeye_mirror
 
+DEFAULT_MAX_AUDIO_FILES = 2
+
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
@@ -37,6 +39,18 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional glob pattern to limit downloaded files. Repeatable.",
     )
+    limit_group = parser.add_mutually_exclusive_group()
+    limit_group.add_argument(
+        "--max-audio-files",
+        type=int,
+        default=DEFAULT_MAX_AUDIO_FILES,
+        help="Download only the first N Buckeye audio files after applying any allow-pattern filters (defaults to 2 for an initial smoke test).",
+    )
+    limit_group.add_argument(
+        "--all-audio-files",
+        action="store_true",
+        help="Download all matching Buckeye audio files instead of the default 2-file smoke test.",
+    )
     parser.add_argument(
         "--acknowledge-license",
         action="store_true",
@@ -64,6 +78,7 @@ def main() -> None:
             root=args.root,
             revision=args.revision,
             allow_patterns=args.allow_pattern,
+            max_audio_files=None if args.all_audio_files else args.max_audio_files,
             acknowledge_license=args.acknowledge_license,
             skip_credential_check=args.skip_credential_check,
             dry_run=args.dry_run,

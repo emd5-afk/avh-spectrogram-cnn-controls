@@ -6,6 +6,7 @@ scripts/bragi/bragi.env
 .ipynb_checkpoints/
 
 # Data and artifacts
+data/db/
 data/raw/avh/
 data/raw/casper/
 data/raw/buckeye/
