@@ -31,7 +31,7 @@ def main() -> None:
 
     try:
         import torch
-    except Exception as exc:
+    except ImportError as exc:
         raise SystemExit("torch is required to export spectrograms") from exc
 
     input_root = Path(args.input_root)

@@ -53,8 +53,6 @@ python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 - `python scripts/download_buckeye.py --acknowledge-license --all-audio-files` downloads all Buckeye audio files from the configured mirror.
 - `python scripts/download_buckeye.py --acknowledge-license --dry-run` prints the resolved download plan without fetching files.
 - `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-max-audio-files 2 --buckeye-dry-run` runs the same limited Buckeye setup path through the main ingestion entrypoint by explicitly setting the 2-file limit there.
-- If you need to continue GitHub Copilot work later, start a new agent session from this repository/branch and point it at the same issue or PR; prior interactive sessions are not reopened in place.
-
 ## Run on BRAGI (SSH)
 
 ### Prerequisites
