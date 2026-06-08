@@ -32,7 +32,7 @@ require_safe_path() {
   local label="$1"
   local value="$2"
   require_safe_value "${label}" "${value}"
-  if [[ "${value}" == *".."* ]] || [[ "${value}" == *"//"* ]] || [[ "${value}" == -* ]]; then
+  if [[ "${value}" == -* ]] || [[ "${value}" == "//"* ]] || [[ "${value}" == "." ]] || [[ "${value}" == ".." ]] || [[ "${value}" == ./* ]] || [[ "${value}" == ../* ]] || [[ "${value}" == *"/./"* ]] || [[ "${value}" == *"/../"* ]] || [[ "${value}" == *"/." ]] || [[ "${value}" == *"/.." ]]; then
     echo "Invalid ${label}: ${value}"
     exit 1
   fi

@@ -5,8 +5,7 @@ python scripts/ingest_all.py --init-db
 python scripts/download_casper.py
 python scripts/download_buckeye.py --acknowledge-license
 python scripts/make_segments.py --segment-seconds 10 --sample-rate 16000
-# Intentionally rely on make_spectrograms.py defaults for Buckeye input/output paths.
-python scripts/make_spectrograms.py --spec-type logmel --n-mels 128
+python scripts/make_spectrograms.py --spec-type logmel --n-mels 128 --input-root data/raw/buckeye --output-dir outputs/spectrograms
 python scripts/train_cnn.py --config configs/train_baseline_cnn.yaml --task avh_vs_control
 python scripts/train_source_classifier.py --config configs/train_dataset_source_classifier.yaml
 python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
