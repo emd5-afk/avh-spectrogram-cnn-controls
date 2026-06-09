@@ -9,7 +9,7 @@ task: hpsvq_3class
 
 data:
   # segments_manifest.csv must include hpsvq_binary_label and hpsvq_3class_label columns.
-  # Attach HPSVQ scores to the manifest first by running: python scripts/attach_hpsvq_scores.py
+  # NOTE: This repo does not currently include an attachment script; ensure these columns are populated before training.
   manifest_csv: data/interim/manifests/segments_manifest.csv
   split_version: grouped_speaker_split_v1
   group_col: speaker_id
