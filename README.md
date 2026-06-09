@@ -37,8 +37,8 @@ python scripts/ingest_avh_diaries.py
 python scripts/make_segments.py --segment-seconds 10 --sample-rate 16000
 python scripts/make_spectrograms.py --spec-type logmel --n-mels 128
 python scripts/train_cnn.py --config configs/train_baseline_cnn.yaml --task avh_vs_control
-python scripts/train_cnn.py --config configs/train_hpsvq_binary.yaml --task hpsvq_binary
-python scripts/train_cnn.py --config configs/train_hpsvq_3class.yaml --task hpsvq_3class
+python scripts/train_cnn.py --config configs/train_hpsvq_binary.yaml --task hpsvq_binary  # requires hpsvq_binary_label in segments_manifest.csv
+python scripts/train_cnn.py --config configs/train_hpsvq_3class.yaml --task hpsvq_3class  # requires hpsvq_3class_label in segments_manifest.csv
 python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 ```
 
