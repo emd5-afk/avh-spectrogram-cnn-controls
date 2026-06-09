@@ -1,0 +1,44 @@
+experiment_name: hpsvq_regression_resnet18_v1
+
+# Scalar regression: predict continuous HPSVQ total score directly.
+# Post-hoc clinical thresholds applied at inference time:
+#   score < 14  → Minimal/Mild  (hpsvq_3class_label = 0)
+#   14 <= score < 26 → Moderate (hpsvq_3class_label = 1)
+#   score >= 26 → Severe        (hpsvq_3class_label = 2)
+#   score >= 26 → Severe        (hpsvq_binary_label = 1)
+# Participant-disjointed 80/10/10 split.
+
+data:
+  manifest_csv: data/interim/manifests/hpsvq_manifest.csv
+  split_version: hpsvq_grouped_speaker_split_v1
+  group_col: participant_id
+  label_col: hpsvq_score           # continuous target
+  test_size: 0.10
+  val_size: 0.111                  # 10/90 ≈ 0.111 so val ends up ~10% of total
+
+task: hpsvq_regression
+
+model:
+  name: resnet18_spectrogram
+  pretrained: true
+  task: regression                 # single scalar output, no softmax
+
+training:
+  batch_size: 32
+  max_epochs: 50
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 8
+  # Huber loss is more robust to HPSVQ outliers than MSE.
+  loss: huber
+  huber_delta: 5.0                 # delta in HPSVQ score units
+
+evaluation:
+  # Regression metrics
+  metrics: [mae, mse, rmse, r2]
+  # Derived classification metrics via post-hoc thresholding
+  derived_classification_metrics: [auroc, f1, balanced_accuracy]
+  thresholds:
+    severe_threshold: 26           # >= 26 → Severe (binary)
+    mild_upper: 13                 # <= 13 → Minimal/Mild (3-class)
+    moderate_upper: 25             # 14-25 → Moderate (3-class)

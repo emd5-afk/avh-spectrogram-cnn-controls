@@ -11,6 +11,8 @@ data/raw/avh/
 data/raw/casper/
 data/raw/buckeye/
 data/interim/segments/
+data/interim/avh_diaries_manifest.csv
+data/interim/avhdiaries_segments_10s/
 data/processed/
 outputs/
 

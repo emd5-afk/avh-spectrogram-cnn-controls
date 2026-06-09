@@ -29,10 +29,11 @@ cp .env.example .env
 source .venv/bin/activate
 PYTHONPATH=src python -m unittest discover -s tests -v
 python scripts/ingest_all.py --init-db
-python scripts/download_casper.py
+# python scripts/download_casper.py  # enable once CASPER access is approved
 cp .env.example .env
 # edit .env locally before any credentialed downloads
 python scripts/download_buckeye.py --acknowledge-license
+python scripts/ingest_avh_diaries.py
 python scripts/make_segments.py --segment-seconds 10 --sample-rate 16000
 python scripts/make_spectrograms.py --spec-type logmel --n-mels 128
 python scripts/train_cnn.py --config configs/train_baseline_cnn.yaml --task avh_vs_control
@@ -40,6 +41,50 @@ python scripts/train_cnn.py --config configs/train_hpsvq_binary.yaml --task hpsv
 python scripts/train_cnn.py --config configs/train_hpsvq_3class.yaml --task hpsvq_3class
 python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 ```
+
+## HPSVQ Severity Classification
+
+Train a model to predict AVH severity from spectrograms using HPSVQ (Hamilton Program for Schizophrenia – Voice Quality) scores assigned per participant.
+
+### Label scheme
+
+| hpsvq_3class_label | Interpretation | HPSVQ Total |
+|---|---|---|
+| 0 | Minimal / Mild AVH | 0–13 |
+| 1 | Moderate AVH | 14–25 |
+| 2 | Severe AVH | ≥ 26 |
+
+Binary label: `hpsvq_binary_label` = 1 (Severe, ≥ 26) or 0 (Non-Severe, < 26).
+
+### Setup
+
+1. Create `data/raw/hpsvq_scores.csv` (not committed – private participant data):
+   ```
+   participant_id,hpsvq_score
+   P001,8
+   P002,31
+   ...
+   ```
+
+2. Apply the DB migration and attach scores (safe to re-run):
+   ```bash
+   python scripts/attach_hpsvq_scores.py \
+       --scores-csv data/raw/hpsvq_scores.csv \
+       --apply-migration \
+       --export-manifest data/interim/manifests/hpsvq_manifest.csv
+   ```
+
+3. Train with participant-disjointed 80/10/10 split:
+   ```bash
+   # Binary: Severe vs. Non-Severe (recommended starting point)
+   python scripts/train_cnn.py --config configs/train_hpsvq_binary.yaml --task hpsvq_binary
+
+   # 3-class: Mild / Moderate / Severe
+   python scripts/train_cnn.py --config configs/train_hpsvq_3class.yaml --task hpsvq_3class
+
+   # Scalar regression (ablation)
+   python scripts/train_cnn.py --config configs/train_hpsvq_regression.yaml --task hpsvq_regression
+   ```
 
 ## Lab Notebook
 
@@ -104,6 +149,7 @@ The notebook supports the following **entry types** for free-text notes:
 ## Notes
 
 - `data/raw/avh` is private local data and must not be committed.
+- `AVHDiaries` source points to BRAGI audio files at `/edata/avh_data/changye/*.wav`.
 - CASPER access requires Hugging Face approval.
 - Buckeye usage requires registration/license review.
 - Copy `.env.example` to `.env`, then fill in local secrets such as `BUCKEYE_USERNAME`, `BUCKEYE_PASSWORD`, and optional `HF_TOKEN`; do not commit `.env`.
@@ -111,7 +157,9 @@ The notebook supports the following **entry types** for free-text notes:
 - `python scripts/download_buckeye.py --acknowledge-license --all-audio-files --allow-pattern "**/*.wav"` downloads the matching `.wav` files from the configured Hugging Face mirror into `data/raw/buckeye`.
 - `python scripts/download_buckeye.py --acknowledge-license --all-audio-files` downloads all Buckeye audio files from the configured mirror.
 - `python scripts/download_buckeye.py --acknowledge-license --dry-run` prints the resolved download plan without fetching files.
+- `python scripts/ingest_avh_diaries.py` scans `AVHDiaries` `.wav` files and writes `data/interim/avh_diaries_manifest.csv`.
 - `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-max-audio-files 2 --buckeye-dry-run` runs the same limited Buckeye setup path through the main ingestion entrypoint by explicitly setting the 2-file limit there.
+- `python scripts/ingest_all.py --index-avh-diaries` runs AVHDiaries manifest indexing through the main ingestion entrypoint.
 ## Run on BRAGI (SSH)
 
 ### Prerequisites

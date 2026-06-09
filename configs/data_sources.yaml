@@ -2,14 +2,19 @@ data_sources:
   avh:
     root: data/raw/avh
     private: true
-  casper:
-    root: data/raw/casper
-    hf_repo_id: CASPER-SSSD/CASPER
-    requires_access_request: true
+  AVHDiaries:
+    root: /edata/avh_data/changye
+    glob: "*.wav"
+    private: true
+    host: bragi
+  # casper:
+  #   root: data/raw/casper
+  #   hf_repo_id: CASPER-SSSD/CASPER
+  #   requires_access_request: true
   buckeye:
     root: data/raw/buckeye
     official_url: https://buckeyecorpus.osu.edu/
-    hf_mirror: bhigy/buckeye_asr
+    hf_mirror: alexwengg/buckeye
     verify_license_before_use: true
     username_env: BUCKEYE_USERNAME
     password_env: BUCKEYE_PASSWORD

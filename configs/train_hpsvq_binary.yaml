@@ -1,28 +1,37 @@
-experiment_name: hpsvq_severity_binary_resnet18_v1
+experiment_name: hpsvq_binary_resnet18_v1
 
-# Binary HPSVQ severity classification (within AVH cohort only, no healthy controls)
-# Label mapping: 0 = Non-Severe (HPSVQ < 26), 1 = Severe (HPSVQ >= 26)
-task: hpsvq_binary
+# Binary classification: Severe AVH (HPSVQ >= 26) vs. Non-Severe (< 26).
+# Participant-disjointed 80/10/10 split.
 
 data:
-  # segments_manifest.csv must include hpsvq_binary_label and hpsvq_3class_label columns.
-  # NOTE: This repo does not currently include an attachment script; ensure these columns are populated before training.
-  manifest_csv: data/interim/manifests/segments_manifest.csv
-  split_version: grouped_speaker_split_v1
-  group_col: speaker_id
+  manifest_csv: data/interim/manifests/hpsvq_manifest.csv
+  split_version: hpsvq_grouped_speaker_split_v1
+  group_col: participant_id        # split on participant to avoid data leakage
   label_col: hpsvq_binary_label
+  test_size: 0.10
+  val_size: 0.111                  # 10/90 ≈ 0.111 so val ends up ~10% of total
+
+task: hpsvq_binary
 
 model:
   name: resnet18_spectrogram
   n_classes: 2
   pretrained: true
+  task: classification
 
 training:
   batch_size: 32
   max_epochs: 50
-  learning_rate: 0.001
-  weight_decay: 0.01
+  learning_rate: 0.0001
+  weight_decay: 0.0001
   early_stopping_patience: 8
+  # Use class-weighted cross-entropy to handle expected class imbalance.
+  # Weights are computed automatically from training-set label frequencies
+  # if use_class_weights is true.
+  use_class_weights: true
+  loss: cross_entropy
 
 evaluation:
   metrics: [auroc, auprc, f1, balanced_accuracy, sensitivity, specificity]
+  # Post-hoc threshold applied to sigmoid(logit) for binary decisions.
+  decision_threshold: 0.5
