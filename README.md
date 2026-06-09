@@ -43,6 +43,50 @@ python scripts/train_source_classifier.py --config configs/train_dataset_source_
 python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 ```
 
+## HPSVQ Severity Classification
+
+Train a model to predict AVH severity from spectrograms using HPSVQ (Hamilton Program for Schizophrenia – Voice Quality) scores assigned per participant.
+
+### Label scheme
+
+| hpsvq_3class_label | Interpretation | HPSVQ Total |
+|---|---|---|
+| 0 | Minimal / Mild AVH | 0–13 |
+| 1 | Moderate AVH | 14–25 |
+| 2 | Severe AVH | ≥ 26 |
+
+Binary label: `hpsvq_binary_label` = 1 (Severe, ≥ 26) or 0 (Non-Severe, < 26).
+
+### Setup
+
+1. Create `data/raw/hpsvq_scores.csv` (not committed – private participant data):
+   ```
+   participant_id,hpsvq_score
+   P001,8
+   P002,31
+   ...
+   ```
+
+2. Apply the DB migration and attach scores (safe to re-run):
+   ```bash
+   python scripts/attach_hpsvq_scores.py \
+       --scores-csv data/raw/hpsvq_scores.csv \
+       --apply-migration \
+       --export-manifest data/interim/manifests/hpsvq_manifest.csv
+   ```
+
+3. Train with participant-disjointed 80/10/10 split:
+   ```bash
+   # Binary: Severe vs. Non-Severe (recommended starting point)
+   python scripts/train_cnn.py --config configs/train_hpsvq_binary.yaml --task hpsvq_binary
+
+   # 3-class: Mild / Moderate / Severe
+   python scripts/train_cnn.py --config configs/train_hpsvq_3class.yaml --task hpsvq_3class
+
+   # Scalar regression (ablation)
+   python scripts/train_cnn.py --config configs/train_hpsvq_regression.yaml --task hpsvq_regression
+   ```
+
 ## Lab Notebook
 
 A lightweight SQLite-backed lab notebook (`outputs/lab_notebook.db`) tracks every experiment,

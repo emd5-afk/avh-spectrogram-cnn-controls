@@ -1,0 +1,39 @@
+experiment_name: hpsvq_3class_resnet18_v1
+
+# 3-class ordinal classification:
+#   0 = Minimal / Mild AVH   (HPSVQ 0–13)
+#   1 = Moderate AVH         (HPSVQ 14–25)
+#   2 = Severe AVH           (HPSVQ >= 26)
+# Participant-disjointed 80/10/10 split.
+
+data:
+  manifest_csv: data/interim/manifests/hpsvq_manifest.csv
+  split_version: hpsvq_grouped_speaker_split_v1
+  group_col: participant_id
+  label_col: hpsvq_3class_label
+  test_size: 0.10
+  val_size: 0.111                  # 10/90 ≈ 0.111 so val ends up ~10% of total
+
+task: hpsvq_3class
+
+model:
+  name: resnet18_spectrogram
+  n_classes: 3
+  pretrained: true
+  task: classification
+
+training:
+  batch_size: 32
+  max_epochs: 50
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  early_stopping_patience: 8
+  # Class imbalance is likely (Severe is rare); weight each class inversely
+  # proportional to its training-set frequency.
+  use_class_weights: true
+  loss: cross_entropy
+
+evaluation:
+  metrics: [auroc, auprc, f1, balanced_accuracy]
+  # Per-class F1 and confusion matrix are reported in addition to macro averages.
+  per_class_metrics: true

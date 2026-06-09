@@ -1,8 +1,33 @@
 from __future__ import annotations
 
+# Supported tasks and the manifest column they consume.
+#
+#   avh_vs_control   – binary AVH vs. control  (column: label, int)
+#   dataset_source   – dataset provenance       (column: dataset_source_label, int)
+#   hpsvq_binary     – Severe (>=26) vs. Non-Severe (<26)   (column: hpsvq_binary_label, int)
+#   hpsvq_3class     – Mild/Moderate/Severe ordinal         (column: hpsvq_3class_label, int)
+#   hpsvq_regression – continuous HPSVQ total score         (column: hpsvq_score, float)
+#
+_TASK_COLUMN = {
+    "avh_vs_control": "label",
+    "dataset_source": "dataset_source_label",
+    "hpsvq_binary": "hpsvq_binary_label",
+    "hpsvq_3class": "hpsvq_3class_label",
+    "hpsvq_regression": "hpsvq_score",
+}
+
+# Tasks whose target is a floating-point scalar rather than a class index.
+_REGRESSION_TASKS = {"hpsvq_regression"}
+
 
 class AudioSegmentDataset:
     def __init__(self, manifest_csv: str, task: str = "avh_vs_control"):
+        if task not in _TASK_COLUMN:
+            raise ValueError(
+                f"Unknown task: '{task}'. "
+                f"Supported tasks: {sorted(_TASK_COLUMN.keys())}"
+            )
+
         try:
             import pandas as pd
         except Exception as exc:  # pragma: no cover
@@ -11,6 +36,13 @@ class AudioSegmentDataset:
         self.pd = pd
         self.df = pd.read_csv(manifest_csv)
         self.task = task
+
+        target_col = _TASK_COLUMN[task]
+        if target_col not in self.df.columns:
+            raise ValueError(
+                f"Task '{task}' requires column '{target_col}' in manifest CSV, "
+                f"but it was not found. Available columns: {list(self.df.columns)}"
+            )
 
         from avh_spectro.preprocessing.spectrograms import LogMelSpec
 
@@ -34,14 +66,15 @@ class AudioSegmentDataset:
         x = self.spec(waveform)
         x = self._standardize(x)
 
-        if self.task == "avh_vs_control":
-            y = int(row["label"])
-        elif self.task == "dataset_source":
-            y = int(row["dataset_source_label"])
-        else:
-            raise ValueError(f"Unknown task: {self.task}")
+        target_col = _TASK_COLUMN[self.task]
+        raw_target = row[target_col]
 
-        return x.float(), torch.tensor(y).long()
+        if self.task in _REGRESSION_TASKS:
+            y = torch.tensor(float(raw_target), dtype=torch.float32)
+        else:
+            y = torch.tensor(int(raw_target), dtype=torch.long)
+
+        return x.float(), y
 
     @classmethod
     def _standardize(cls, x):
