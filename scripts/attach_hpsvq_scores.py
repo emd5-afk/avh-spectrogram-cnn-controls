@@ -195,18 +195,16 @@ def update_segments(conn: sqlite3.Connection, scores: dict[str, dict]) -> int:
 def export_manifest(conn: sqlite3.Connection, export_csv: str, query_sql: Path) -> int:
     """Execute the HPSVQ export query and write results to a CSV file."""
     query = query_sql.read_text(encoding="utf-8")
-    rows = conn.execute(query).fetchall()
+    cursor = conn.execute(query)
+    col_names = [description[0] for description in cursor.description]
+    rows = cursor.fetchall()
+
     if not rows:
         print("  No rows returned by export query — manifest not written.")
         return 0
 
     out_path = Path(export_csv)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-
-    # Derive column names from cursor description
-    cursor = conn.execute(query)
-    col_names = [description[0] for description in cursor.description]
-    rows = cursor.fetchall()
 
     with out_path.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
