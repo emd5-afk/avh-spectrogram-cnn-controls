@@ -31,7 +31,7 @@ cp .env.example .env
 source .venv/bin/activate
 PYTHONPATH=src python -m unittest discover -s tests -v
 python scripts/ingest_all.py --init-db
-python scripts/download_casper.py
+# python scripts/download_casper.py  # enable once CASPER access is approved
 cp .env.example .env
 # edit .env locally before any credentialed downloads
 python scripts/download_buckeye.py --acknowledge-license
