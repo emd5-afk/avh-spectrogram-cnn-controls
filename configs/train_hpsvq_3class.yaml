@@ -1,0 +1,29 @@
+experiment_name: hpsvq_severity_3class_resnet18_v1
+
+# 3-class HPSVQ severity classification (within AVH cohort only, no healthy controls)
+# Label mapping:
+#   0 = Mild     (HPSVQ 0–13)
+#   1 = Moderate (HPSVQ 14–25)
+#   2 = Severe   (HPSVQ >= 26)
+task: hpsvq_3class
+
+data:
+  manifest_csv: data/interim/manifests/segments_manifest.csv
+  split_version: grouped_speaker_split_v1
+  group_col: speaker_id
+  label_col: hpsvq_3class_label
+
+model:
+  name: resnet18_spectrogram
+  n_classes: 3
+  pretrained: true
+
+training:
+  batch_size: 32
+  max_epochs: 50
+  learning_rate: 0.001
+  weight_decay: 0.01
+  early_stopping_patience: 8
+
+evaluation:
+  metrics: [auroc, auprc, f1, balanced_accuracy]

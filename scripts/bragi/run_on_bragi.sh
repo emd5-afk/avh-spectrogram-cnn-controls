@@ -42,16 +42,16 @@ require_safe_value "REMOTE_REPO_DIR" "${REMOTE_REPO_DIR}"
 
 RUN_MODE="${1:-default}"
 if [[ $# -gt 1 ]]; then
-  echo "Usage: $0 [default|ingest|train|source_classifier|evaluate]"
+  echo "Usage: $0 [default|ingest|train|hpsvq_binary|hpsvq_3class|evaluate]"
   exit 1
 fi
 
 case "${RUN_MODE}" in
-  default|ingest|train|source_classifier|evaluate)
+  default|ingest|train|hpsvq_binary|hpsvq_3class|evaluate)
     ;;
   *)
     echo "Unknown run mode: ${RUN_MODE}"
-    echo "Usage: $0 [default|ingest|train|source_classifier|evaluate]"
+    echo "Usage: $0 [default|ingest|train|hpsvq_binary|hpsvq_3class|evaluate]"
     exit 1
     ;;
 esac
@@ -78,8 +78,11 @@ case "${run_mode}" in
   train)
     python scripts/train_cnn.py --config configs/train_baseline_cnn.yaml --task avh_vs_control
     ;;
-  source_classifier)
-    python scripts/train_source_classifier.py --config configs/train_dataset_source_classifier.yaml
+  hpsvq_binary)
+    python scripts/train_cnn.py --config configs/train_hpsvq_binary.yaml --task hpsvq_binary
+    ;;
+  hpsvq_3class)
+    python scripts/train_cnn.py --config configs/train_hpsvq_3class.yaml --task hpsvq_3class
     ;;
   evaluate)
     python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn

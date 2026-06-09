@@ -36,8 +36,10 @@ class AudioSegmentDataset:
 
         if self.task == "avh_vs_control":
             y = int(row["label"])
-        elif self.task == "dataset_source":
-            y = int(row["dataset_source_label"])
+        elif self.task == "hpsvq_binary":
+            y = int(row["hpsvq_binary_label"])
+        elif self.task == "hpsvq_3class":
+            y = int(row["hpsvq_3class_label"])
         else:
             raise ValueError(f"Unknown task: {self.task}")
 
