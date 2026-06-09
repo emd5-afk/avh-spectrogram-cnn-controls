@@ -5,12 +5,10 @@ Exploratory repo for AVH audio diaries vs external spontaneous/conversational co
 ## Methodological guardrails
 
 1. Split by speaker/participant, never by segment alone.
-2. Balance AVH and controls by segment count and (when possible) speaker count.
+2. Balance AVH segments by HPSVQ severity class when possible.
 3. Report segment-level and speaker-level performance.
-4. Train a dataset-source classifier as a confounding check.
-5. Compare CASPER-only, Buckeye-only, and CASPER+Buckeye controls.
-6. Report audio-quality differences between datasets.
-7. Avoid diagnostic language unless externally validated on true controls.
+4. Report audio-quality differences between datasets.
+5. Avoid diagnostic language unless externally validated on true controls.
 
 ## Setup
 
@@ -39,7 +37,8 @@ python scripts/ingest_avh_diaries.py
 python scripts/make_segments.py --segment-seconds 10 --sample-rate 16000
 python scripts/make_spectrograms.py --spec-type logmel --n-mels 128
 python scripts/train_cnn.py --config configs/train_baseline_cnn.yaml --task avh_vs_control
-python scripts/train_source_classifier.py --config configs/train_dataset_source_classifier.yaml
+python scripts/train_cnn.py --config configs/train_hpsvq_binary.yaml --task hpsvq_binary  # requires hpsvq_binary_label in segments_manifest.csv
+python scripts/train_cnn.py --config configs/train_hpsvq_3class.yaml --task hpsvq_3class  # requires hpsvq_3class_label in segments_manifest.csv
 python scripts/evaluate_models.py --model-dir outputs/models/baseline_cnn
 ```
 
@@ -211,4 +210,4 @@ This executes `scripts/bragi/default_pipeline.sh` on BRAGI.
 scripts/bragi/run_on_bragi.sh train
 ```
 
-Supported modes: `default`, `ingest`, `train`, `source_classifier`, `evaluate`.
+Supported modes: `default`, `ingest`, `train`, `hpsvq_binary`, `hpsvq_3class`, `evaluate`.
