@@ -35,6 +35,7 @@ python scripts/ingest_all.py --init-db
 cp .env.example .env
 # edit .env locally before any credentialed downloads
 python scripts/download_buckeye.py --acknowledge-license
+python scripts/ingest_avh_diaries.py
 python scripts/make_segments.py --segment-seconds 10 --sample-rate 16000
 python scripts/make_spectrograms.py --spec-type logmel --n-mels 128
 python scripts/train_cnn.py --config configs/train_baseline_cnn.yaml --task avh_vs_control
@@ -105,6 +106,7 @@ The notebook supports the following **entry types** for free-text notes:
 ## Notes
 
 - `data/raw/avh` is private local data and must not be committed.
+- `AVHDiaries` source points to BRAGI audio files at `/edata/avh_data/changye/*.wav`.
 - CASPER access requires Hugging Face approval.
 - Buckeye usage requires registration/license review.
 - Copy `.env.example` to `.env`, then fill in local secrets such as `BUCKEYE_USERNAME`, `BUCKEYE_PASSWORD`, and optional `HF_TOKEN`; do not commit `.env`.
@@ -112,7 +114,9 @@ The notebook supports the following **entry types** for free-text notes:
 - `python scripts/download_buckeye.py --acknowledge-license --all-audio-files --allow-pattern "**/*.wav"` downloads the matching `.wav` files from the configured Hugging Face mirror into `data/raw/buckeye`.
 - `python scripts/download_buckeye.py --acknowledge-license --all-audio-files` downloads all Buckeye audio files from the configured mirror.
 - `python scripts/download_buckeye.py --acknowledge-license --dry-run` prints the resolved download plan without fetching files.
+- `python scripts/ingest_avh_diaries.py` scans `AVHDiaries` `.wav` files and writes `data/interim/avh_diaries_manifest.csv`.
 - `python scripts/ingest_all.py --download-buckeye --buckeye-license-ok --buckeye-max-audio-files 2 --buckeye-dry-run` runs the same limited Buckeye setup path through the main ingestion entrypoint by explicitly setting the 2-file limit there.
+- `python scripts/ingest_all.py --index-avh-diaries` runs AVHDiaries manifest indexing through the main ingestion entrypoint.
 ## Run on BRAGI (SSH)
 
 ### Prerequisites

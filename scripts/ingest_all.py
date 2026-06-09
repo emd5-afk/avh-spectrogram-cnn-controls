@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from avh_spectro.db import init_db
+from avh_spectro.ingest.ingest_avh import build_avh_diaries_manifest
 from avh_spectro.ingest.ingest_buckeye import download_buckeye_mirror
 from avh_spectro.paths import DB_PATH, PROJECT_ROOT
 
@@ -15,6 +16,13 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--init-db", action="store_true")
     parser.add_argument("--avh-root", default="data/raw/avh")
+    parser.add_argument("--avh-diaries-root", default="/edata/avh_data/changye")
+    parser.add_argument("--avh-diaries-glob", default="*.wav")
+    parser.add_argument(
+        "--avh-diaries-manifest",
+        default="data/interim/avh_diaries_manifest.csv",
+    )
+    parser.add_argument("--index-avh-diaries", action="store_true")
     parser.add_argument("--casper-root", default="data/raw/casper")
     parser.add_argument("--buckeye-root", default="data/raw/buckeye")
     parser.add_argument("--download-buckeye", action="store_true")
@@ -47,8 +55,16 @@ def main() -> None:
             dry_run=args.buckeye_dry_run,
         )
 
+    if args.index_avh_diaries:
+        build_avh_diaries_manifest(
+            root=args.avh_diaries_root,
+            pattern=args.avh_diaries_glob,
+            output_csv=args.avh_diaries_manifest,
+        )
+
     print("Ingestion scaffold ready.")
     print(f"AVH root: {args.avh_root}")
+    print(f"AVHDiaries root: {args.avh_diaries_root}")
     print(f"CASPER root: {args.casper_root}")
     print(f"Buckeye root: {args.buckeye_root}")
 
