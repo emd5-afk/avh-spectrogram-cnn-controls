@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+_VALID_TASKS = {"avh_vs_control", "hpsvq_binary", "hpsvq_3class"}
+
 
 class AudioSegmentDataset:
     def __init__(self, manifest_csv: str, task: str = "avh_vs_control"):
+        if task not in _VALID_TASKS:
+            raise ValueError(f"Unknown task: {task!r}. Must be one of: {sorted(_VALID_TASKS)}")
+
         try:
             import pandas as pd
         except Exception as exc:  # pragma: no cover
