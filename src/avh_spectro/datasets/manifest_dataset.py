@@ -54,12 +54,26 @@ class AudioSegmentDataset:
     def __getitem__(self, idx):
         try:
             import torch
-            import torchaudio
         except Exception as exc:  # pragma: no cover
-            raise ImportError("torch and torchaudio are required for AudioSegmentDataset") from exc
+            raise ImportError("torch is required for AudioSegmentDataset") from exc
 
         row = self.df.iloc[idx]
-        waveform, _ = torchaudio.load(row["segment_path"])
+        try:
+            import torchaudio
+
+            waveform, _ = torchaudio.load(row["segment_path"])
+        except Exception:
+            try:
+                import soundfile as sf
+            except Exception as exc:  # pragma: no cover
+                raise ImportError(
+                    "Either torchaudio or soundfile is required for AudioSegmentDataset"
+                ) from exc
+
+            samples, _ = sf.read(row["segment_path"], always_2d=True)
+            samples = samples.mean(axis=1)
+            waveform = torch.from_numpy(samples).float().unsqueeze(0)
+
         if waveform.shape[0] > 1:
             waveform = waveform.mean(dim=0, keepdim=True)
 

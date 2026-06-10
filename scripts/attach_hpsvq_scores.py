@@ -9,16 +9,20 @@ Expected CSV format (at minimum):
     P002,31
     ...
 
+Also supports the BuildRegression clinical file format (recording-level rows),
+for example with columns:
+    pid,hpsvq-total-score
+
 Optionally a ``hpsvq_source`` column may be included; it is written to the DB
 as provenance information.
 
 Usage
 -----
     python scripts/attach_hpsvq_scores.py \\
-        --scores-csv data/raw/hpsvq_scores.csv \\
+        --scores-csv ../BuildRegression/data/basic_plus_clinical_analysis.csv \\
         --db data/db/avh_audio.db \\
-        [--participant-col participant_id] \\
-        [--score-col hpsvq_score] \\
+        [--participant-col pid] \\
+        [--score-col hpsvq-total-score] \\
         [--source-col hpsvq_source] \\
         [--apply-migration] \\
         [--export-manifest data/interim/manifests/hpsvq_manifest.csv]
@@ -58,6 +62,31 @@ def derive_3class_label(score: float) -> int:
     if score <= MODERATE_UPPER:
         return 1
     return 2
+
+
+def participant_id_aliases(pid: str) -> tuple[str, ...]:
+    """Return candidate participant identifiers to match DB values.
+
+    Supports both numeric IDs (e.g., "1870") and zero-padded AVH IDs
+    (e.g., "u00001870").
+    """
+    raw = (pid or "").strip()
+    if not raw:
+        return tuple()
+
+    aliases = {raw}
+    lower = raw.lower()
+
+    if lower.startswith("u") and raw[1:].isdigit():
+        n = int(raw[1:])
+        aliases.add(str(n))
+        aliases.add(f"u{n:08d}")
+    elif raw.isdigit():
+        n = int(raw)
+        aliases.add(str(n))
+        aliases.add(f"u{n:08d}")
+
+    return tuple(sorted(aliases))
 
 
 # ---------------------------------------------------------------------------
@@ -105,12 +134,25 @@ def load_scores(
 
             source = row.get(source_col, "").strip() if source_col else None
 
-            scores[pid] = {
+            new_vals = {
                 "hpsvq_score": score,
                 "hpsvq_binary_label": derive_binary_label(score),
                 "hpsvq_3class_label": derive_3class_label(score),
                 "hpsvq_source": source,
             }
+
+            # Recording-level CSVs can have repeated participant rows.
+            # Keep the first value but warn when a conflicting score appears.
+            if pid in scores:
+                prev = scores[pid]["hpsvq_score"]
+                if abs(prev - score) > 1e-6:
+                    print(
+                        f"  Warning: row {row_num} – participant '{pid}' has conflicting "
+                        f"scores ({prev} vs {score}); keeping first value ({prev})."
+                    )
+                continue
+
+            scores[pid] = new_vals
 
     return scores
 
@@ -122,11 +164,14 @@ def load_scores(
 def apply_migration(conn: sqlite3.Connection, migration_sql: Path) -> None:
     """Run sql/006_hpsvq_scores.sql to add columns (idempotent within SQLite 3.37+)."""
     script = migration_sql.read_text(encoding="utf-8")
+    script = "\n".join(
+        line for line in script.splitlines() if not line.lstrip().startswith("--")
+    )
     # SQLite does not support IF NOT EXISTS on ALTER TABLE; run each statement
     # individually and ignore "duplicate column" errors.
     for stmt in script.split(";"):
         stmt = stmt.strip()
-        if not stmt or stmt.startswith("--"):
+        if not stmt:
             continue
         try:
             conn.execute(stmt)
@@ -138,24 +183,43 @@ def apply_migration(conn: sqlite3.Connection, migration_sql: Path) -> None:
     conn.commit()
 
 
+def table_columns(conn: sqlite3.Connection, table_name: str) -> set[str]:
+    rows = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+    return {r[1] for r in rows}
+
+
+def ensure_hpsvq_columns(conn: sqlite3.Connection) -> None:
+    required = {"hpsvq_score", "hpsvq_binary_label", "hpsvq_3class_label", "hpsvq_source"}
+    for table in ("recordings", "segments"):
+        missing = required - table_columns(conn, table)
+        if missing:
+            raise RuntimeError(
+                f"Table '{table}' is missing required columns: {sorted(missing)}"
+            )
+
+
 def update_recordings(conn: sqlite3.Connection, scores: dict[str, dict]) -> int:
     updated = 0
     for pid, vals in scores.items():
+        aliases = participant_id_aliases(pid)
+        if not aliases:
+            continue
+        placeholders = ",".join("?" for _ in aliases)
         cur = conn.execute(
-            """
+            f"""
             UPDATE recordings
                SET hpsvq_score        = ?,
                    hpsvq_binary_label = ?,
                    hpsvq_3class_label = ?,
                    hpsvq_source       = ?
-             WHERE participant_id = ?
+             WHERE participant_id IN ({placeholders})
             """,
             (
                 vals["hpsvq_score"],
                 vals["hpsvq_binary_label"],
                 vals["hpsvq_3class_label"],
                 vals["hpsvq_source"],
-                pid,
+                *aliases,
             ),
         )
         updated += cur.rowcount
@@ -166,21 +230,25 @@ def update_recordings(conn: sqlite3.Connection, scores: dict[str, dict]) -> int:
 def update_segments(conn: sqlite3.Connection, scores: dict[str, dict]) -> int:
     updated = 0
     for pid, vals in scores.items():
+        aliases = participant_id_aliases(pid)
+        if not aliases:
+            continue
+        placeholders = ",".join("?" for _ in aliases)
         cur = conn.execute(
-            """
+            f"""
             UPDATE segments
                SET hpsvq_score        = ?,
                    hpsvq_binary_label = ?,
                    hpsvq_3class_label = ?,
                    hpsvq_source       = ?
-             WHERE participant_id = ?
+             WHERE participant_id IN ({placeholders})
             """,
             (
                 vals["hpsvq_score"],
                 vals["hpsvq_binary_label"],
                 vals["hpsvq_3class_label"],
                 vals["hpsvq_source"],
-                pid,
+                *aliases,
             ),
         )
         updated += cur.rowcount
@@ -221,12 +289,15 @@ def export_manifest(conn: sqlite3.Connection, export_csv: str, query_sql: Path) 
 
 def parse_args() -> argparse.Namespace:
     repo_root = Path(__file__).resolve().parents[1]
+    default_scores = repo_root.parent / "BuildRegression" / "data" / "basic_plus_clinical_analysis.csv"
+    if not default_scores.exists():
+        default_scores = repo_root / "data" / "raw" / "hpsvq_scores.csv"
     parser = argparse.ArgumentParser(
         description="Attach HPSVQ scores to AVH audio DB and derive binary/3-class labels."
     )
     parser.add_argument(
         "--scores-csv",
-        default="data/raw/hpsvq_scores.csv",
+        default=str(default_scores),
         help="Path to participant-level HPSVQ scores CSV.",
     )
     parser.add_argument(
@@ -236,12 +307,12 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--participant-col",
-        default="participant_id",
+        default="pid",
         help="Column name in scores CSV containing the participant identifier.",
     )
     parser.add_argument(
         "--score-col",
-        default="hpsvq_score",
+        default="hpsvq-total-score",
         help="Column name in scores CSV containing the HPSVQ total score.",
     )
     parser.add_argument(
@@ -316,6 +387,15 @@ def main() -> None:
         apply_migration(conn, migration)
         print("  Migration applied.")
 
+    try:
+        ensure_hpsvq_columns(conn)
+    except RuntimeError as exc:
+        conn.close()
+        raise SystemExit(
+            f"{exc}\n"
+            "Run again with --apply-migration to add HPSVQ columns first."
+        ) from exc
+
     # --- update ---
     print("Updating recordings …")
     n_rec = update_recordings(conn, scores)
@@ -328,8 +408,11 @@ def main() -> None:
     # warn if any participants in CSV were not found in the DB
     unmatched = []
     for pid in scores:
+        aliases = participant_id_aliases(pid)
+        placeholders = ",".join("?" for _ in aliases)
         row = conn.execute(
-            "SELECT COUNT(*) FROM recordings WHERE participant_id = ?", (pid,)
+            f"SELECT COUNT(*) FROM recordings WHERE participant_id IN ({placeholders})",
+            aliases,
         ).fetchone()
         if row[0] == 0:
             unmatched.append(pid)
