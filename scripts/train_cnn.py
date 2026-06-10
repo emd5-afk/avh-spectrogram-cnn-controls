@@ -72,18 +72,23 @@ def _read_config(config_path: str) -> dict:
         return yaml.safe_load(handle)
 
 
-def _build_model(model_cfg: dict):
+def _build_model(model_cfg: dict, task_name: str):
     name = model_cfg.get("name", "small_mel_cnn")
+    task_mode = model_cfg.get("task", "classification")
+    n_classes = int(model_cfg.get("n_classes", 2))
+    if task_name == "hpsvq_binary" and task_mode == "classification":
+        n_classes = 2
+
     if name == "small_mel_cnn":
         return build_small_mel_cnn(
-            n_classes=int(model_cfg.get("n_classes", 2)),
-            task=model_cfg.get("task", "classification"),
+            n_classes=n_classes,
+            task=task_mode,
         )
     if name == "resnet18_spectrogram":
         return build_resnet18_spectrogram(
-            n_classes=int(model_cfg.get("n_classes", 2)),
+            n_classes=n_classes,
             pretrained=bool(model_cfg.get("pretrained", True)),
-            task=model_cfg.get("task", "classification"),
+            task=task_mode,
         )
     raise ValueError(f"Unsupported model name: {name}")
 
@@ -232,7 +237,7 @@ def main() -> None:
     )
 
     device = torch.device(args.device)
-    model = _build_model(model_cfg).to(device)
+    model = _build_model(model_cfg, args.task).to(device)
 
     task_mode = model_cfg.get("task", "classification")
     if task_mode == "regression":

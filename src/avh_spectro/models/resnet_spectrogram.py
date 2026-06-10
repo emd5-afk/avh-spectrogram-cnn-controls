@@ -35,10 +35,17 @@ def build_resnet18_spectrogram(
         old_conv.out_channels,
         kernel_size=old_conv.kernel_size,
         stride=old_conv.stride,
-        padding=old_conv.padding,
+        padding=3,
         bias=False,
     )
 
-    out_features = 1 if task == "regression" else n_classes
+    # Keep residual block convolutions at the standard ResNet setting.
+    for layer_name in ("layer1", "layer2", "layer3", "layer4"):
+        layer = getattr(model, layer_name)
+        for block in layer:
+            block.conv1.padding = (1, 1)
+            block.conv2.padding = (1, 1)
+
+    out_features = 1 if task == "regression" else int(n_classes)
     model.fc = nn.Linear(model.fc.in_features, out_features)
     return model

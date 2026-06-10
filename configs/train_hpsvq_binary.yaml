@@ -22,8 +22,8 @@ model:
 training:
   batch_size: 32
   max_epochs: 50
-  learning_rate: 0.0001
-  weight_decay: 0.0001
+  learning_rate: 0.001
+  weight_decay: 0.01
   early_stopping_patience: 8
   # Use class-weighted cross-entropy to handle expected class imbalance.
   # Weights are computed automatically from training-set label frequencies
