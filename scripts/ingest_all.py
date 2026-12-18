@@ -16,7 +16,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--init-db", action="store_true")
     parser.add_argument("--avh-root", default="data/raw/avh")
-    parser.add_argument("--avh-diaries-root", default="/edata/avh_data/changye")
+    parser.add_argument("--avh-diaries-root", default="data/raw/avh_diaries")
     parser.add_argument("--avh-diaries-glob", default="*.wav")
     parser.add_argument(
         "--avh-diaries-manifest",
