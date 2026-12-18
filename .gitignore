@@ -8,10 +8,13 @@ scripts/bragi/bragi.env
 # Data and artifacts
 data/db/
 data/raw/avh/
+data/raw/avh_diaries/
 data/raw/casper/
 data/raw/buckeye/
+data/raw/hpsvq_scores.csv
 data/interim/segments/
 data/interim/avh_diaries_manifest.csv
+data/interim/manifests/
 data/interim/avhdiaries_segments_10s/
 data/processed/
 outputs/

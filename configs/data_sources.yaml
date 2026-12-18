@@ -3,7 +3,7 @@ data_sources:
     root: data/raw/avh
     private: true
   AVHDiaries:
-    root: /edata/avh_data/changye
+    root: data/raw/avh_diaries
     glob: "*.wav"
     private: true
     host: bragi

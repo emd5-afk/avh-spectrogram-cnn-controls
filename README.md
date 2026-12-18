@@ -56,13 +56,26 @@ Train a model to predict AVH severity from spectrograms using HPSVQ (Hamilton Pr
 
 Binary label: `hpsvq_binary_label` = 1 (Severe, ≥ 26) or 0 (Non-Severe, < 26).
 
+### Privacy
+
+Do not commit personal health information or participant-linked data, including
+raw scores, derived severity labels, participant identifiers, audio or transcript
+paths, or copies embedded in comments, notebooks, logs, tests, and documentation.
+Use synthetic data in examples and tests. Keep real data only in approved,
+access-controlled storage; `.gitignore` is a safeguard against accidental adds,
+not a privacy or access-control boundary.
+
+If sensitive data is committed, notify the repository maintainer promptly.
+Deleting a file in a later commit does not remove it from Git history; coordinate
+history cleanup and any required incident response.
+
 ### Setup
 
-1. Create `data/raw/hpsvq_scores.csv` (not committed – private participant data):
+1. Create `data/raw/hpsvq_scores.csv` locally (not committed; rows below are synthetic examples):
    ```
    participant_id,hpsvq_score
-   P001,8
-   P002,31
+   SYNTHETIC_001,8
+   SYNTHETIC_002,31
    ...
    ```
 
@@ -149,7 +162,7 @@ The notebook supports the following **entry types** for free-text notes:
 ## Notes
 
 - `data/raw/avh` is private local data and must not be committed.
-- `AVHDiaries` source points to BRAGI audio files at `/edata/avh_data/changye/*.wav`.
+- `AVHDiaries` source points to BRAGI audio files in a local data directory such as `data/raw/avh_diaries/`.
 - CASPER access requires Hugging Face approval.
 - Buckeye usage requires registration/license review.
 - Copy `.env.example` to `.env`, then fill in local secrets such as `BUCKEYE_USERNAME`, `BUCKEYE_PASSWORD`, and optional `HF_TOKEN`; do not commit `.env`.
